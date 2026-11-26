@@ -627,7 +627,7 @@ function mascot(mood="happy"){
 
 /* ---------- Lagring ---------- */
 const KEY = "snattren-v1";
-const DEF = {xp:0, hj:20, lingon:5, lingonAt:Date.now(), streak:0, lastDay:null, done:{}, seen:{}, miss:{}, count:{}, day:{d:null, xp:0}, sound:true};
+const DEF = {xp:0, hj:20, lingon:15, lingonAt:Date.now(), streak:0, lastDay:null, done:{}, seen:{}, miss:{}, count:{}, day:{d:null, xp:0}, sound:true};
 let S = Object.assign({}, DEF);
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign({}, DEF, JSON.parse(raw)); } catch(e) {}
 // Äldre versioner sparade lektioner som "delindex-lektion"; flytta dem till del-id.
@@ -638,12 +638,15 @@ for (const [o, n] of [["häjna","hejna"],["häjn","hejn"],["Wo jär häjn för n
   for (const k of ["seen","count","miss"]) if (S[k] && S[k][o] !== undefined){ S[k][n] = S[k][o]; delete S[k][o]; }
 function saveLocal(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
 function save(){ saveLocal(); if (typeof queueSync === "function") queueSync(); }
-const MAXL = 5, REGEN = 30*60*1000, GOAL = 30;
+// Snälla lingon: 15 utan konto, 30 med konto, och ett nytt var 5:e minut
+const LINGON_GUEST = 15, LINGON_ACCOUNT = 30, REGEN = 5*60*1000, GOAL = 30;
+const maxL = () => user ? LINGON_ACCOUNT : LINGON_GUEST;
+if (!S.kindLingon){ S.lingon = Math.max(S.lingon || 0, LINGON_GUEST); S.lingonAt = Date.now(); S.kindLingon = true; }
 function today(off=0){ const d = new Date(Date.now()+off*864e5); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function regen(){
-  if (S.lingon >= MAXL){ S.lingonAt = Date.now(); return; }
+  if (S.lingon >= maxL()){ S.lingonAt = Date.now(); return; }
   const n = Math.floor((Date.now()-S.lingonAt)/REGEN);
-  if (n > 0){ S.lingon = Math.min(MAXL, S.lingon+n); S.lingonAt += n*REGEN; if (S.lingon>=MAXL) S.lingonAt = Date.now(); }
+  if (n > 0){ S.lingon = Math.min(maxL(), S.lingon+n); S.lingonAt += n*REGEN; if (S.lingon>=maxL()) S.lingonAt = Date.now(); }
 }
 function streakAlive(){ return S.lastDay===today() || S.lastDay===today(-1); }
 function dayXp(){ return S.day.d===today() ? S.day.xp : 0; }
@@ -682,7 +685,11 @@ async function setUser(u){
   if ((u && u.id) !== was){ myName = null; board = null; }
   $("#s-acct").classList.toggle("on", !!u);
   $("#s-acct").setAttribute("aria-label", u ? "Ditt konto, inloggad" : "Spara dina framsteg");
-  if (u && u.id !== was){ await pullRemote(); if (!was) toast("Inloggad. Dina framsteg sparas nu."); }
+  if (u && u.id !== was){
+    await pullRemote();
+    if (!S.acctLingon){ S.lingon = Math.max(S.lingon || 0, LINGON_ACCOUNT); S.acctLingon = true; save(); }
+    if (!was) toast("Inloggad. Dina framsteg sparas nu.");
+  }
   if (!L) render();
 }
 function mergeState(a, b){
@@ -1538,7 +1545,7 @@ function resolve(ok, correct, it){
     if (again.opts) again.opts = shuffle(again.opts);
     if (again.tiles) again.tiles = shuffle(again.tiles.map(x=>x.t)).map((t,i)=>({t,i}));
     L.items.push(again);
-    if (!L.practice){ S.lingon = Math.max(0, S.lingon-1); if (S.lingon < MAXL && S.lingonAt > Date.now()-1000) S.lingonAt = Date.now(); $("#l-li").textContent = S.lingon; }
+    if (!L.practice){ S.lingon = Math.max(0, S.lingon-1); if (S.lingon < maxL() && S.lingonAt > Date.now()-1000) S.lingonAt = Date.now(); $("#l-li").textContent = S.lingon; }
     f.className = "l-foot bad";
     $("#fbx").innerHTML = `<h3>Hä gäll it djööl!</h3><p>${it.t==="match" ? "Du får göra om den här i slutet." : "Rätt svar: "+esc(correct)}</p>`;
     b.className = "big red"; tone([300, 210], .14);
@@ -1561,11 +1568,12 @@ function finish(){
   if (S.day.d !== today()) S.day = {d:today(), xp:0};
   S.day.xp += xp;
   if (S.lastDay !== today()){ S.streak = S.lastDay===today(-1) ? S.streak+1 : 1; S.lastDay = today(); }
-  if (L.practice) S.lingon = Math.min(MAXL, S.lingon+1);
-  else S.done[dk(L.id)] = true;
+  // Lingon tillbaka: 2 per klar lektion, 3 per övning
+  S.lingon = Math.min(maxL(), S.lingon + (L.practice ? 3 : 2));
+  if (!L.practice) S.done[dk(L.id)] = true;
   save(); awardWeekly(xp); tone([523,659,784,1047], .1);
   $("#lb").innerHTML = `<div class="done">${mascot("wow")}<h1>${L.wrong===0 ? "Felfritt!" : "Lektionen är klar!"}</h1>
-    <p>${L.practice ? "Bra övat. Du fick ett lingon tillbaka." : L.wrong===0 ? "Inte ett enda fel. Slecke sleukt besleut!" : "Hä jär klaart. Fortsätt så."}</p>
+    <p>${L.practice ? "Bra övat. Du fick 3 lingon tillbaka." : L.wrong===0 ? "Inte ett enda fel. Slecke sleukt besleut! Du fick 2 lingon." : "Hä jär klaart. Du fick 2 lingon tillbaka."}</p>
     <div class="tiles">
       <div class="st" style="--tc:var(--hjorton-d)"><small>XP</small><b>${ic("i-bolt")}${xp}</b></div>
       <div class="st" style="--tc:var(--forest)"><small>Träffsäkerhet</small><b>${ic("i-target")}${acc}%</b></div>
@@ -1581,8 +1589,8 @@ function closeLesson(){
 }
 function noLingon(lesson){
   const cost = 30, can = S.hj >= cost;
-  modal(`<h2>Slut på lingon</h2><p>Du har inga lingon kvar. Ett nytt lingon växer fram var 30:e minut, och du får ett när du gör en övning.</p>
-    <div class="row">${can ? `<button class="big" data-act="buy">Fyll på för ${cost} ${"hjortron"}</button>` : ""}
+  modal(`<h2>Slut på lingon</h2><p>Ett nytt lingon växer fram var 5:e minut. Du får också lingon tillbaka när du övar eller klarar en lektion.</p>
+    <div class="row"><button class="big" data-act="practice-now">Öva och få lingon</button>${can ? `<button class="big ghostb" data-act="buy">Fyll på för ${cost} hjortron</button>` : ""}
     <button class="big ghostb" data-act="endlesson">${lesson ? "Avsluta lektionen" : "Stäng"}</button></div>`);
 }
 function modal(inner){
@@ -1647,12 +1655,13 @@ document.addEventListener("click", async e => {
     catch(e){ toast("Koden gick inte att läsa. Kontrollera att hela koden är med, från PITE1: till slutet."); }
     return;
   }
+  if (a==="practice-now"){ const m = t.closest(".modal"); if (m) m.remove(); if (L) closeLesson(); startLesson(null, true); return; }
   if (a==="practice"){ startLesson(null, true); return; }
   if (a==="sound"){ S.sound=!S.sound; save(); render(); return; }
   if (a==="reset"){ $("#reset-box .src").innerHTML = `<span style="font-weight:700">All XP och alla lektioner raderas.</span><button class="linkbtn" data-act="reset2" style="color:var(--bad)">Ja, börja om</button><button class="linkbtn" data-act="reset0">Avbryt</button>`; return; }
   if (a==="reset0"){ render(); return; }
   if (a==="reset2"){ S = Object.assign({}, DEF, {lingonAt:Date.now(), done:{}, seen:{}, miss:{}, day:{d:null,xp:0}}); save(); toast("Framstegen är nollställda"); tab="learn"; render(); return; }
-  if (a==="buy"){ S.hj -= 30; S.lingon = MAXL; S.lingonAt = Date.now(); save(); t.closest(".modal").remove(); if (L) $("#l-li").textContent = S.lingon; renderStats(); toast("Lingonen är påfyllda"); return; }
+  if (a==="buy"){ S.hj -= 30; S.lingon = maxL(); S.lingonAt = Date.now(); save(); t.closest(".modal").remove(); if (L) $("#l-li").textContent = S.lingon; renderStats(); toast("Lingonen är påfyllda"); return; }
   if (a==="endlesson"){ t.closest(".modal").remove(); if (L) closeLesson(); return; }
   if (a==="quit"){ closeLesson(); return; }
   if (t.dataset.sort){ dictSort = t.dataset.sort; document.querySelectorAll("[data-sort]").forEach(b=>b.setAttribute("aria-pressed", b===t)); fillDict(); return; }
