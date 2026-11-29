@@ -652,6 +652,20 @@ function streakAlive(){ return S.lastDay===today() || S.lastDay===today(-1); }
 function dayXp(){ return S.day.d===today() ? S.day.xp : 0; }
 
 
+/* ---------- Besöksräknare ---------- */
+// Räknar bara antal visningar per dag och sida, plus en markering i webbläsaren om besöket är dagens första.
+// Inga kakor, IP-adresser eller personuppgifter sparas.
+function track(path){
+  if (!/(^|\.)xn--piteml-mua\.se$/.test(location.hostname)) return;
+  let fresh = false;
+  try { const d = new Date().toISOString().slice(0, 10); fresh = localStorage.getItem("pm-visit") !== d; if (fresh) localStorage.setItem("pm-visit", d); } catch(e) {}
+  try {
+    fetch(SUPA.url + "/rest/v1/rpc/track", { method:"POST", keepalive:true,
+      headers:{ "apikey":SUPA.key, "Authorization":"Bearer " + SUPA.key, "Content-Type":"application/json" },
+      body: JSON.stringify({ p_path: path, p_new: fresh }) }).catch(() => {});
+  } catch(e) {}
+}
+
 /* ---------- Konto och synk (valfritt) ---------- */
 // Fyll i från Supabase-projektet (Project Settings → API). Nyckeln är publik och skyddas av radregler i databasen.
 const SUPA = {url:"https://oflbwrguddqaszirgcci.supabase.co", key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9mbGJ3cmd1ZGRxYXN6aXJnY2NpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMzcxMjUsImV4cCI6MjEwODgxMzEyNX0.jro_5DO7RRk8OR6rqogTE7iNShWC9wVxeVYhqNrFpnc"};
@@ -1571,7 +1585,7 @@ function finish(){
   // Lingon tillbaka: 2 per klar lektion, 3 per övning
   S.lingon = Math.min(maxL(), S.lingon + (L.practice ? 3 : 2));
   if (!L.practice) S.done[dk(L.id)] = true;
-  save(); awardWeekly(xp); tone([523,659,784,1047], .1);
+  save(); awardWeekly(xp); track(L.practice ? "ovning" : "lektion"); tone([523,659,784,1047], .1);
   $("#lb").innerHTML = `<div class="done">${mascot("wow")}<h1>${L.wrong===0 ? "Felfritt!" : "Lektionen är klar!"}</h1>
     <p>${L.practice ? "Bra övat. Du fick 3 lingon tillbaka." : L.wrong===0 ? "Inte ett enda fel. Slecke sleukt besleut! Du fick 2 lingon." : "Hä jär klaart. Du fick 2 lingon tillbaka."}</p>
     <div class="tiles">
@@ -1603,9 +1617,9 @@ function modal(inner){
 /* ---------- Händelser ---------- */
 document.addEventListener("click", async e => {
   const t = e.target.closest("button"); if (!t) { if (openPop && !e.target.closest(".pop")){ openPop=null; if(!L) render(); } return; }
-  if (t.dataset.dmode){ dictMode = t.dataset.dmode; render(); return; }
+  if (t.dataset.dmode){ dictMode = t.dataset.dmode; render(); if (dictMode === "tr") track("oversatt"); return; }
   if (t.dataset.trex){ trText = t.dataset.trex; const i = $("#tr-in"); if (i) i.value = trText; fillTranslate(); return; }
-  if (t.dataset.tab){ tab = t.dataset.tab; openPop=null; render(); window.scrollTo(0,0); return; }
+  if (t.dataset.tab){ tab = t.dataset.tab; openPop=null; render(); window.scrollTo(0,0); track(tab); return; }
   if (t.dataset.node){ openPop = openPop===t.dataset.node ? null : t.dataset.node; render(); return; }
   if (t.dataset.start){ startLesson(t.dataset.start); return; }
   if (t.dataset.guide !== undefined){ const u = UNITS[+t.dataset.guide];
@@ -1717,6 +1731,7 @@ let paltSayN = 0;
 render();
 if (location.hash === "#recept") showRecipe();
 initAuth();
+track("start");
 </script>
 <footer class="site-foot" style="max-width:560px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left,0px)) calc(100px + env(safe-area-inset-bottom,0px));font:14px/1.6 Nunito,system-ui,sans-serif;color:var(--muted);text-align:center">
 <p style="margin:0 0 6px">Pitemål – lär dig pitebondska, dialekten från Piteå.</p>
