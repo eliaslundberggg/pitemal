@@ -53,6 +53,11 @@
   --u11:#55722F; --u11d:#3A5120;
   --u12:#A0522D; --u12d:#6F381E;
   --u13:#55608F; --u13d:#3B4366;
+  --u21:#3A7CA5; --u21d:#275B7B;
+  --u22:#7A6C5D; --u22d:#564B40;
+  --u23:#B0413E; --u23d:#7E2C2A;
+  --u24:#4E8D5B; --u24d:#36663F;
+  --u25:#6B5CA5; --u25d:#4A3F78;
   --display:"Fredoka","Nunito",ui-rounded,system-ui,sans-serif;
   --body:"Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;
   --r:16px;
@@ -248,6 +253,24 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .lb-lock .lb-goal{width:100%;max-width:320px;color:var(--muted)}
 .lb-lock .lb-goal .bar{background:var(--surface-2)}
 .lb-lock .big{flex:0 1 auto;margin-top:6px}
+/* kapitel */
+.chapter{display:flex;gap:14px;align-items:center;margin-top:34px;padding-top:22px;border-top:2px solid var(--line)}
+.hero + .chapter, .nudge + .chapter{border-top:0;padding-top:0;margin-top:26px}
+.chapter small{display:block;font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chapter h2{font-size:26px;font-weight:600}
+.chapter p{margin:4px 0 0;color:var(--muted);max-width:52ch}
+.ch-t{min-width:0;flex:1}
+.chapter.locked{border:2px dashed var(--line);border-radius:var(--r);padding:18px;align-items:flex-start}
+.ch-ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--locked);color:var(--locked-ink)}
+.ch-ic .ic{width:28px;height:28px}
+.ch-goal{margin-top:12px;color:var(--muted)}
+.ch-goal .bar{background:var(--surface-2)}
+.ch-goal .bar i{background:var(--forest)}
+.unlock{display:grid;gap:2px;margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--ok-bg);color:var(--ok);max-width:420px}
+.unlock span{font-size:14px}
+.type-in{width:100%;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:20px;font-weight:700;box-shadow:0 4px 0 var(--line)}
+.type-in.okk{background:var(--ok-bg);border-color:var(--ok);box-shadow:0 4px 0 var(--ok);color:var(--ok);opacity:1}
+.type-in.badd{background:var(--bad-bg);border-color:var(--bad);box-shadow:0 4px 0 var(--bad);color:var(--bad);opacity:1}
 /* översätt */
 .seg{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--surface-2);margin-top:14px}
 .seg button{border:0;background:none;padding:8px 16px;border-radius:10px;font-weight:800;color:var(--muted)}
@@ -595,7 +618,63 @@ const UNITS = [
     ["kwekka","öm punkt","Egentligen den mjuka delen"],["dråga","dra"],["katta","katten"],["åtaba:k","baklänges"],["jösh å:t","hjälpts åt"],
     ["I tjänn mä nalta krumo e da:g","Jag känner mig lite sjuk i dag"],["Sko vä fåra a-mörnom?","Ska vi fara i morgonbitti?"],
     ["Hon jär gåode fämfläjte","Hon är ganska fyndig"],["Hänna tåo opa kwekka","Det där tog på en öm punkt"],
-    ["Vä ha jösh å:t","Vi har hjälpts åt"],["Hä jär som dråga katta åtaba:k","Det är som att dra katten baklänges","Sägs om något som går tungt"]]}
+    ["Vä ha jösh å:t","Vi har hjälpts åt"],["Hä jär som dråga katta åtaba:k","Det är som att dra katten baklänges","Sägs om något som går tungt"]]},
+  // ----- Kapitel 2: ljud, verb och böjningar. Orden kommer från Wikipedia och grammatiken på pitemal.wikidot.com -----
+  {id:"u21", title:"Diftongerna", sub:"Eis, heus och boi", c:"u21", deco:"d-snow", ch:2,
+   tips:[
+    "Gamla långa vokaler har blivit dubbelljud: i blev <b>ei</b>, u blev <b>eu</b>, o blev <b>åo</b> och y blev <b>oi</b>.",
+    "Ny och spy heter <b>noi</b> och <b>spoi</b>, och ut heter <b>eut</b>.",
+    "Långt a blir oftast å, som i <b>bå:t</b>. Före n låter det som a: <b>la:n</b>.",
+    "I det här kapitlet får du också skriva svaren själv."],
+   words:[
+    ["tåom","tom"],["boi","by"],["häim","hem","Skrivs också hejm"],["råik","rök"],["göuk","gök"],["öim","öm"],
+    ["drö`im","drömma"],["fo`ill","fylla","Skrivs också foil"],["tä`intj","tänka"],["sto`ittj","stycke"],
+    ["bå:t","båt"],["la:n","lån"],["noi","ny"],["spoi","spy"],["eut","ut"],["våorn","våren"],["breu`t","bryta"],["fLe`ut","flyta"]]},
+  {id:"u22", title:"Tjockt L", sub:"Och andra kluriga ljud", c:"u22", deco:"d-gran", ch:2,
+   tips:[
+    "Tjockt L skrivs med stort L och står aldrig först i ett ord: <b>kåLv</b>, <b>fåLk</b>, <b>goLv</b>.",
+    "K och g mjukas upp före främre vokaler: <b>tjö`örk</b> (kyrka).",
+    "Sk, skj och stj uttalas som s plus tj: <b>stjorta</b> (skjorta), <b>stjit</b> (skit).",
+    "Gamla ljudgrupper som ng och mb hålls hårda: <b>stangg</b> (stång), <b>kamb</b> (kam)."],
+   words:[
+    ["kåLv","kalv"],["fåLk","folk"],["goLv","golv"],["he:L","häl"],["häLg","helg"],["gLa:s","glas"],
+    ["tjö`örk","kyrka"],["stjorta","skjorta"],["stjit","skit"],["shwåll","strunt"],["feinnsh","finns"],["håsh","hals"],
+    ["stangg","stång"],["kamb","kam"],["bärg","berg"],["wåmb","våm"],["twi`vel","tvivla"],["va`nder","vandra"],["ne`hl","nässla"]]},
+  {id:"u23", title:"Verben", sub:"Köpa, köpte och springa", c:"u23", deco:"d-moose", ch:2,
+   tips:[
+    "Presens är ofta bara stammen: <b>i spring</b> (jag springer), <b>dö hav</b> (du har).",
+    "I plural ser verbet ut som grundformen: <b>vä spriòing</b>, <b>jä håva</b>.",
+    "Preteritum får ofta en vokal eller ft på slutet: <b>arbeite</b>, <b>slete</b>, <b>tjöft</b>, <b>kleft</b>.",
+    "Blev heter <b>vorte</b>: <b>I vorte rädd</b> = Jag blev rädd."],
+   words:[
+    ["tjöp","köpa"],["tjöft","köpte"],["klepp","klippa"],["kleft","klippte"],["slijt","slita"],["slete","slet"],
+    ["arbeite","arbetade"],["såge","sågade"],["spring","springer"],["spriòing","springa"],["sjåong","sjunga"],["breuk","bruka"],
+    ["stjiòick","skicka"],["hav","har"],["håva","ha"],["kona","kunna"],["behöv","behöva"],["vorte","blev"],
+    ["ka`ast","kasta"],["kas`te","kastade"],["nö:t","använda"],["va¨nkën","vakna"],
+    ["Sprint asta","Skynda sig"],["I behöv et häjn, hä kan dö få","Jag behöver inte det här, det kan du få"],
+    ["Nö:t dö sy:jkeln jena nanshtin?","Använder du någonsin den här cykeln?"]]},
+  {id:"u24", title:"En och flera", sub:"Boken, hunden och skorna", c:"u24", deco:"d-hj", ch:2,
+   tips:[
+    "Hon-ord får ofta -a i bestämd form: <b>båoka</b> (boken), <b>skåoLa</b> (skolan), <b>äLva</b> (älven).",
+    "Han-ord får ofta -n: <b>hundn</b> (hunden), <b>gåLn</b> (gården).",
+    "Plural är ofta samma i obestämd och bestämd form: <b>granna</b> = grannar eller grannarna.",
+    "Efter vissa småord lever en gammal dativ kvar: <b>einni byrnom</b> = i byn."],
+   words:[
+    ["ganga","gången"],["skåoLa","skolan"],["äLva","älven"],["båoka","boken"],["gåLn","gården"],["hundn","hunden"],
+    ["tjäLan","tjälen"],["skåojen","skogen"],["väddjen","väggen"],["granna","grannar"],["bila","bilar"],["herrom","herrar"],
+    ["hännren","händer"],["fLecken","flickor"],["åra","år"],["åoLa","ord"],["skånn","skor"],["såcken","sockar"],["bullen","bullar"],
+    ["einni byrnom","i byn"],["unner boL`ern","under bordet"],["möitje flöuwom","mycket flugor"],["kLänning at mamm`en","klänning åt mamma"]]},
+  {id:"u25", title:"Lite av varje", sub:"Kroppen, naturen och du och jag", c:"u25", deco:"d-lingon", ch:2,
+   tips:[
+    "Pronomen har en betonad och en obetonad form: <b>deu</b> och <b>dö</b> betyder båda du.",
+    "Korta ord behåller slutvokalen: <b>spå`da</b> (spade), <b>ve`ko</b> (vecka), <b>sö`go</b> (saga).",
+    "Mig och dig heter <b>mä</b> och <b>dä</b>, och oss heter <b>åss</b>."],
+   words:[
+    ["måga","mage"],["kne:","knä"],["kako","kaka"],["vatn","vatten"],["tröno","trana"],["djä`ädd","gädda"],
+    ["ö`öx","yxa"],["spå`da","spade"],["sö`go","saga"],["ve`ko","vecka"],["tåong","tung"],["tö`Lo","tålig"],
+    ["håong`ra","hungrig"],["sjett","slät"],["sönd","synd"],["ållt","allt"],["vel","vill"],
+    ["deu","du","Betonad form av dö"],["mä","mig"],["dä","dig"],["åss","oss"],["ha`nom","honom"],["he`nar","henne"],
+    ["Paitjen jär lik farom","Pojken är lik fadern"],["Opa gameLdågan","På gamla dagar"]]}
 ];
 const PRAISE = [["Äkshlänt!","duktigt"],["Jeshwingt!","snabbt och bra"],["Slecke sleukt besleut!","vilket bra beslut"],["Hä jär klaart!","det är färdigt"]];
 const NODE_NAMES = ["Nya ord","Fler ord","Meningar","Repetition"];
@@ -1171,7 +1250,9 @@ function unlocked(id){ const c = currentId(); return c===null || ORDER.indexOf(i
 
 /* ---------- Övningsgenerering ---------- */
 function distract(w, field, n){
-  const same = ALL.filter(x => x!==w && x.ph===w.ph && x[field]!==w[field]);
+  // Inga felalternativ som betyder samma sak som rätt svar (t.ex. hajna och hajn för "han")
+  const other = field==="p" ? "s" : "p";
+  const same = ALL.filter(x => x!==w && x.ph===w.ph && norm(x[field])!==norm(w[field]) && norm(x[other])!==norm(w[other]));
   const near = same.filter(x => x.u===w.u);
   const pool = shuffle(near).concat(shuffle(same.filter(x=>x.u!==w.u)));
   const out = [], seen = new Set([norm(w[field])]);
@@ -1197,15 +1278,30 @@ function mkMatch(pool){
   }
   return {t:"match", pairs};
 }
-function buildLesson(pool, len=11){
+// Svar som godkänns när man skriver själv
+function typeAnswers(w){
+  const out = new Set();
+  for (const part of [w.s, ...w.s.split(/,\s*|\s+eller\s+/)]){ const k = norm(part.replace(/\(.*?\)/g, "")); if (k){ out.add(k); out.add(k.replace(/^att /, "")); } }
+  return out;
+}
+const canType = w => !w.ph && w.s.split(" ").length <= 2 && !/[()]/.test(w.s);
+function buildLesson(pool, len=11, hard=false){
   const words = pool.filter(w=>!w.ph), phr = pool.filter(w=>w.ph);
-  const fresh = words.filter(w=>!S.seen[w.p]).slice(0,4);
+  // Nya ord visas alltid först, innan man får frågan åt andra hållet
+  const fresh = words.filter(w=>!S.seen[w.p]).slice(0,6);
+  const freshSet = new Set(fresh.map(w=>w.p));
+  const known = w => !!S.seen[w.p] || freshSet.has(w.p);
   const ex = fresh.map(w => mkMC(w,"ps"));
   const rest = [];
   pick(phr, Math.min(3, phr.length)).forEach(w => rest.push(mkBuild(w)));
   if (pool.length >= 4) rest.push(mkMatch(pool));
-  let i = 0; const src = shuffle(words.length ? words : pool);
-  while (ex.length + rest.length < len && src.length){ const w = src[i++ % src.length]; rest.push(mkMC(w, Math.random()<.5?"ps":"sp")); if (i > 40) break; }
+  let i = 0, typed = 0; const src = shuffle(words.length ? words : pool);
+  while (ex.length + rest.length < len && src.length){
+    const w = src[i++ % src.length];
+    if (hard && typed < 3 && known(w) && canType(w)){ rest.push({t:"type", w}); typed++; }
+    else rest.push(mkMC(w, known(w) && Math.random()<.5 ? "sp" : "ps"));
+    if (i > 40) break;
+  }
   return ex.concat(shuffle(rest));
 }
 
@@ -1232,7 +1328,7 @@ function render(){
 
 /* ---------- Stigen mellan lektionerna ---------- */
 // Gångstig i början, skidspår i mitten och skoterspår mot slutet.
-const trailType = ui => ui < 4 ? "stig" : ui < 9 ? "skidspår" : "skoterspår";
+const trailType = ui => (UNITS[ui].ch === 2) ? "vinterväg" : ui < 4 ? "stig" : ui < 9 ? "skidspår" : "skoterspår";
 function trailSeg(d, type, col){
   if (type==="stig") return `<path d="${d}" style="stroke:${col}" stroke-width="5" stroke-dasharray="0.1 11" opacity=".75"/>`;
   if (type==="skidspår") return `<path d="${d}" style="stroke:${col}" stroke-width="11" opacity=".55"/><path d="${d}" style="stroke:var(--bg)" stroke-width="6"/>`;
@@ -1260,6 +1356,20 @@ function drawTrails(){
 let trailTimer = 0;
 window.addEventListener("resize", () => { clearTimeout(trailTimer); trailTimer = setTimeout(() => { if (tab==="learn" && !L) drawTrails(); }, 120); });
 
+const CHAPTERS = {1:["Kapitel 1", "Grunderna", "Ord och fraser för vardagen"], 2:["Kapitel 2", "Djupare i målet", "Ljud, verb och böjningar. Här får du också skriva svaren själv."]};
+const chOf = id => UNITS[+id.split("-")[0]].ch || 1;
+const chIds = ch => ORDER.filter(id => chOf(id) === ch);
+const chapterDone = ch => chIds(ch).every(id => S.done[dk(id)]);
+function chapterHead(ch, open){
+  const c = CHAPTERS[ch], ids = chIds(ch), n = ids.filter(id => S.done[dk(id)]).length;
+  if (ch === 2 && !open){
+    const ids1 = chIds(1), n1 = ids1.filter(id => S.done[dk(id)]).length;
+    return `<section class="chapter locked"><div class="ch-ic">${ic("i-lock")}</div><div class="ch-t"><small>${c[0]} · låst</small><h2>${c[1]}</h2>
+      <p>Klara alla lektioner i kapitel 1 för att låsa upp ${ids.length} nya lektioner.</p>
+      <div class="goal ch-goal"><span>${n1}/${ids1.length}</span><span class="bar"><i style="width:${n1/ids1.length*100}%"></i></span></div></div></section>`;
+  }
+  return `<section class="chapter"><div class="ch-t"><small>${c[0]} · ${n} av ${ids.length} lektioner</small><h2>${c[1]}</h2><p>${c[2]}</p></div></section>`;
+}
 function viewLearn(){
   const cur = currentId();
   const g = Math.min(1, dayXp()/GOAL);
@@ -1271,9 +1381,15 @@ function viewLearn(){
     <div class="goal"><span>${dayXp()}/${GOAL} XP</span><span class="bar"><i style="width:${g*100}%"></i></span></div>
     <div class="hero-actions"><button class="chip" data-act="practice">${ic("i-bolt","ic")} Öva</button><button class="chip" data-act="sound">${S.sound?"Ljud på":"Ljud av"}</button></div></div></section>`;
   const offs = [0, 54, 0, -54];
+  const ch2Open = chapterDone(1);
+  let shownCh = 0, nInCh = 0;
   UNITS.forEach((u, ui) => {
+    const ch = u.ch || 1;
+    if (ch !== shownCh){ shownCh = ch; nInCh = 0; html += chapterHead(ch, ch2Open); }
+    if (ch === 2 && !ch2Open) return;
+    nInCh++;
     html += `<section class="unit" style="--uc:var(--${u.c});--ud:var(--${u.c}d)">
-      <div class="unit-head" style="background:var(--${u.c})"><div class="t"><small>Del ${ui+1}</small><h2>${esc(u.title)}</h2><p>${esc(u.sub)}</p></div>
+      <div class="unit-head" style="background:var(--${u.c})"><div class="t"><small>Del ${nInCh}</small><h2>${esc(u.title)}</h2><p>${esc(u.sub)}</p></div>
       <button class="guide-btn" data-guide="${ui}">${ic("i-book")}Guide</button></div><div class="path">`;
     [0,1,2,3].forEach(li => {
       const id = ui+"-"+li, done = !!S.done[dk(id)], isCur = id===cur, lock = !unlocked(id);
@@ -1290,7 +1406,7 @@ function viewLearn(){
   if (CAN_LOGIN && !user && !S.nudgeOff && ORDER.filter(id=>S.done[dk(id)]).length >= 2){
     html = html.replace('<section class="unit"', `<div class="nudge" role="note"><span class="sp"><b>Spara dina framsteg?</b> Logga in med e-post så finns de kvar på alla dina enheter.</span><button class="linkish" data-act="account">Logga in</button><button class="linkish" data-act="nudgeoff" aria-label="Dölj påminnelsen">Inte nu</button></div><section class="unit"`);
   }
-  if (!cur) html += `<div class="card" style="margin-top:28px;text-align:center"><h2>Hela kursen är klar!</h2><p>Du kan pitemål bättre än de flesta sörlenninga. Kör <b>Öva</b> för att hålla orden färska.</p></div>`;
+  if (!cur) html += `<div class="card" style="margin-top:28px;text-align:center"><h2>Båda kapitlen är klara!</h2><p>Du kan pitemål bättre än de flesta sörlenninga. Kör <b>Öva</b> för att hålla orden färska.</p></div>`;
   return html;
 }
 function popHtml(u, ui, li, done, lock){
@@ -1456,7 +1572,7 @@ function startLesson(id, practice=false){
     [ui, li] = id.split("-").map(Number);
     pool = lessonPools(ui)[li];
   }
-  const items = buildLesson(pool, li===3 ? 13 : 11);
+  const items = buildLesson(pool, li===3 ? 13 : 11, !practice && UNITS[ui].ch === 2);
   L = {id, ui, li, practice, items, pos:0, total:items.length, right:0, wrong:0, firstTry:0, state:null};
   openPop = null;
   cancelAnimationFrame(auroraRaf);
@@ -1494,6 +1610,14 @@ function showItem(){
       <div class="prompt">${mascot()}<div class="say">${esc(shown)}</div></div>
       <div class="answer" id="ans" aria-label="Ditt svar"></div><div class="bank" id="bank"></div>`;
     drawBuild();
+  } else if (it.t==="type"){
+    lb.innerHTML = `<div class="l-kicker">${it.redo ? "Tidigare misstag" : `${ic("i-bolt")} Skriv själv`}</div><h2 class="l-q">Skriv på svenska</h2>
+      <div class="prompt">${mascot()}<div class="say">${esc(it.w.p)}</div></div>
+      <label for="type-in" class="sr">Ditt svar på svenska</label>
+      <input id="type-in" class="type-in" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Skriv svaret här">`;
+    const inp = $("#type-in");
+    inp.addEventListener("input", () => { if (L.state.done) return; L.state.text = inp.value; $("#check").disabled = !inp.value.trim(); });
+    inp.focus({preventScroll:true});
   } else if (it.t==="match"){
     const left = shuffle(it.pairs), right = shuffle(it.pairs);
     L.state.matched = 0; L.state.pick = null;
@@ -1521,6 +1645,11 @@ function check(){
     ok = norm(st.built.map(i=>it.tiles[i].t).join(" ")) === norm(it.ans.join(" "));
     correct = it.dir==="ps" ? it.w.s : it.w.p;
     document.querySelectorAll("#ans .tile, #bank .tile").forEach(b=>b.disabled=true);
+  } else if (it.t==="type"){
+    const typed = norm(st.text || "");
+    if (!typed) return;
+    ok = typeAnswers(it.w).has(typed); correct = it.w.s;
+    const inp = $("#type-in"); inp.disabled = true; inp.classList.add(ok ? "okk" : "badd");
   }
   resolve(ok, correct, it);
 }
@@ -1584,15 +1713,17 @@ function finish(){
   if (S.lastDay !== today()){ S.streak = S.lastDay===today(-1) ? S.streak+1 : 1; S.lastDay = today(); }
   // Lingon tillbaka: 2 per klar lektion, 3 per övning
   S.lingon = Math.min(maxL(), S.lingon + (L.practice ? 3 : 2));
+  const hadCh1 = chapterDone(1);
   if (!L.practice) S.done[dk(L.id)] = true;
+  const unlockedCh2 = !hadCh1 && chapterDone(1);
   save(); awardWeekly(xp); track(L.practice ? "ovning" : "lektion"); tone([523,659,784,1047], .1);
-  $("#lb").innerHTML = `<div class="done">${mascot("wow")}<h1>${L.wrong===0 ? "Felfritt!" : "Lektionen är klar!"}</h1>
+  $("#lb").innerHTML = `<div class="done">${mascot("wow")}<h1>${unlockedCh2 ? "Kapitel 1 är klart!" : L.wrong===0 ? "Felfritt!" : "Lektionen är klar!"}</h1>
     <p>${L.practice ? "Bra övat. Du fick 3 lingon tillbaka." : L.wrong===0 ? "Inte ett enda fel. Slecke sleukt besleut! Du fick 2 lingon." : "Hä jär klaart. Du fick 2 lingon tillbaka."}</p>
     <div class="tiles">
       <div class="st" style="--tc:var(--hjorton-d)"><small>XP</small><b>${ic("i-bolt")}${xp}</b></div>
       <div class="st" style="--tc:var(--forest)"><small>Träffsäkerhet</small><b>${ic("i-target")}${acc}%</b></div>
       <div class="st" style="--tc:var(--lingon)"><small>Hjortron</small><b>${ic("i-hj")}+${hj}</b></div>
-    </div>${CAN_LOGIN && !user ? `<p class="fine">Vill du spara framstegen på alla enheter? <button class="linkish" data-act="account">Logga in</button></p>` : ""}</div>`;
+    </div>${unlockedCh2 ? `<div class="unlock"><b>Kapitel 2 är upplåst!</b><span>${chIds(2).length} nya lektioner om ljud, verb och böjningar väntar på dig.</span></div>` : ""}${CAN_LOGIN && !user ? `<p class="fine">Vill du spara framstegen på alla enheter? <button class="linkish" data-act="account">Logga in</button></p>` : ""}</div>`;
   $(".prog i").style.width = "100%";
   const f = $("#lf"); f.className = "l-foot idle"; $("#fbx").innerHTML = "";
   const b = $("#check"); b.textContent = "Fortsätt"; b.disabled = false; b.className = "big";
