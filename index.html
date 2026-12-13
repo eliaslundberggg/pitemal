@@ -58,6 +58,7 @@
   --u23:#B0413E; --u23d:#7E2C2A;
   --u24:#4E8D5B; --u24d:#36663F;
   --u25:#6B5CA5; --u25d:#4A3F78;
+  --u26:#2F8F83; --u26d:#1F665D;
   --display:"Fredoka","Nunito",ui-rounded,system-ui,sans-serif;
   --body:"Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;
   --r:16px;
@@ -288,6 +289,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tr-chip i{font-style:normal;font-size:11px;color:var(--muted);margin-top:2px}
 .tr-chip.ok{background:var(--ok-bg);color:var(--ok)}
 .tr-chip.approx{outline:2px dashed var(--ok);outline-offset:-2px}
+.tr-chip.syn{background:var(--sel);color:var(--ink)}
+.tr-syn{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.tr-syn b{color:var(--ink)}
 .tr-chip.miss{background:var(--surface-2);color:var(--locked-ink)}
 .tr-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:14px;color:var(--muted);font-weight:700}
 .suggest{margin-top:14px}
@@ -674,7 +678,18 @@ const UNITS = [
     ["ö`öx","yxa"],["spå`da","spade"],["sö`go","saga"],["ve`ko","vecka"],["tåong","tung"],["tö`Lo","tålig"],
     ["håong`ra","hungrig"],["sjett","slät"],["sönd","synd"],["ållt","allt"],["vel","vill"],
     ["deu","du","Betonad form av dö"],["mä","mig"],["dä","dig"],["åss","oss"],["ha`nom","honom"],["he`nar","henne"],
-    ["Paitjen jär lik farom","Pojken är lik fadern"],["Opa gameLdågan","På gamla dagar"]]}
+    ["Paitjen jär lik farom","Pojken är lik fadern"],["Opa gameLdågan","På gamla dagar"]]},
+  {id:"u26", title:"Växter & djur", sub:"Från limmbera till marra", c:"u26", deco:"d-hj", ch:2,
+   tips:[
+    "Bär slutar ofta på -bera: <b>limmbera</b> (lingon), <b>råjinbera</b> (rönnbär).",
+    "Vissa ogräs är så vanliga i odlingen att många pitebor bara kan namnet på bondska, till exempel <b>doinstövveln</b> (svinmålla) och <b>äxingen</b> (kvickrot).",
+    "En häst heter <b>marra</b> och en skata <b>stijer</b>. Blanda inte ihop den med <b>stjer</b>, som är tjäder.",
+    "Orden kommer från AlterHedens quiz om växter och djur på pitemål."],
+   words:[
+    ["limmbera","lingon"],["råjinbera","rönnbär"],["viida","sälg"],["ålmöche","mjölkört"],["doinstövveln","svinmålla"],
+    ["äxingen","kvickrot"],["vattogräse","våtarv","Skrivs också vattugrääse"],["jäggern","brunven","Ett gräs"],
+    ["marra","häst"],["åbarrn","aborre"],["svaljen","svalor"],["stijer","skata"],["spännar","rovfågel"],["trönjen","tranor"],
+    ["solken","en fisk","Vilken fisk det är framgår inte av källan"]]}
 ];
 const PRAISE = [["Äkshlänt!","duktigt"],["Jeshwingt!","snabbt och bra"],["Slecke sleukt besleut!","vilket bra beslut"],["Hä jär klaart!","det är färdigt"]];
 const NODE_NAMES = ["Nya ord","Fler ord","Meningar","Repetition"];
@@ -1045,6 +1060,105 @@ const TR_CORE = {
   "är det":"jär'e", "blev":"vorte", "behöver":"behöv", "använder":"nö:t", "kan":"kan", "vill":"vel", "finns":"feinnsh",
   "springer":"spring", "allt":"ållt", "ut":"eut", "ute":"èut", "kommer":"kom", "hemma":"hejm"
 };
+// Svenska synonymer: ord som inte finns i ordboken pekar på ett liknande ord som finns.
+// Formatet är "ordet i ordboken": "synonymer, åtskilda med komma".
+const SYN_GROUPS = {
+  "proppmätt":"mätt, jättemätt, jätte mätt, väldigt mätt, mycket mätt, stoppmätt, supermätt, övermätt, sprängmätt",
+  "nedstämd":"ledsen, deppig, nere, hängig, olustig, modfälld, låg, dyster",
+  "gladlynt":"glad, munter, lycklig, uppåt",
+  "argsint":"arg, ilsken, förbannad, irriterad, sur på",
+  "butter":"sur, grinig, vresig",
+  "tjurigt":"tjurig, envis",
+  "galen":"tokig, knäpp, vansinnig, tossig",
+  "galning":"dåre, tok, tokstolle",
+  "duktig":"bra, skicklig, flink, duktigt, kunnig",
+  "lat":"slö, bekväm",
+  "trött":"utmattad, slut, sömnig, trötta",
+  "sömndrucken":"nyvaken, yrvaken",
+  "fumlig":"klumpig, tafatt",
+  "lite":"litegrann, lite grann, lite grand, litet, en aning, en smula",
+  "ingenting":"inget, inget alls, intet, noll",
+  "ganska":"rätt så, någorlunda, tämligen, hyfsat",
+  "mycket":"jättemycket, massor, massvis, en massa, väldigt mycket",
+  "mycket lite":"pyttelite, jättelite, knappt något",
+  "grina":"gråta, böla, lipa, gråter",
+  "ljuga":"luras, narras, ljuger",
+  "strunt":"nonsens, trams, skitsnack, dravel, struntprat",
+  "svammel":"babbel, pladder, svamla",
+  "skräp":"sopor, skrot, bråte",
+  "rusa iväg":"springa iväg, sticka, dra iväg, kuta iväg, rusa",
+  "lunka iväg":"lunka, traska iväg, knalla iväg",
+  "vråla":"skrika, gapa, ropa, tjuta",
+  "le":"skratta, flina, småle",
+  "vila":"slappa, ta det lugnt, chilla, vila sig",
+  "orka":"palla, mäkta",
+  "måste":"tvungen, är tvungen att",
+  "slagsmål":"bråk, fight, handgemäng",
+  "huller om buller":"rörigt, stökigt, kaos, oordning",
+  "barskrapad":"pank, luspank, fattig",
+  "slarvig":"slarvigt, vårdslös",
+  "noggrann":"noga, petig, noggrant",
+  "utedass":"dass, toalett, toa, skithus",
+  "flickvän":"tjej, flickvännen",
+  "pojke":"kille, grabb, pojk",
+  "käringen":"tant, kärring, gumma, käring",
+  "fest":"kalas, party, festen",
+  "mygg":"myggor, knott, myggen",
+  "potatis":"potatisar, potäter, pärer",
+  "arbeta":"jobba, jobbar, arbetar",
+  "äta":"käka, äter, käkar",
+  "kall":"kallt, kyligt, iskallt, kylig",
+  "kväll":"afton, kvällen",
+  "blåsa":"blåser, blåsigt",
+  "lätt":"enkelt, enkel",
+  "ful i sättet":"ful, dum, taskig, elak, töntig",
+  "sjuk":"krasslig, dålig, förkyld, risig, hängig i kroppen",
+  "klen":"svag, vek",
+  "riktigt dåligt väder":"oväder, skitväder, busväder, storm, dåligt väder",
+  "drivsnö":"snödriva, snödrivor",
+  "lätt snö":"pudersnö, nysnö",
+  "ojdå":"hoppsan, oj, ojoj, oops",
+  "god":"gott, jättegott, smaskigt, goda",
+  "kläder":"plagg, klädsel",
+  "hus":"villa, huset",
+  "stuga":"sommarstuga, koja, torp",
+  "här och var":"överallt, lite varstans, lite överallt",
+  "vardag":"arbetsdag, vardagar",
+  "nyårsafton":"nyår",
+  "gammeldags":"gammalmodig, omodern, omodernt",
+  "envist efterhängsen":"efterhängsen, tjatig, klängig",
+  "burdus":"fräck, oförskämd, framfusig",
+  "hetsig":"upprörd, hetlevrad, tvärilsk",
+  "harmsen":"ångerfull, förargad",
+  "åker":"äng, fält, åkern",
+  "fjärrkontroll":"fjärr, fjärren, dosa, dosan",
+  "elektriker":"elektrikern, elare",
+  "boll":"fotboll, bollen",
+  "friskna till":"tillfriskna, bli frisk, krya på sig",
+  "hungrig":"jättehungrig, sugen, hungriga",
+  "kyssas":"pussas, hångla, kyssa",
+  "smutsa":"söla, smutsa ner, kladda",
+  "likna sin far":"lik sin pappa, brås på sin far",
+  "skynda dig":"skynda, skynda på, raska på",
+  "snabbvisit":"kort besök, titta in",
+  "obetydligt":"oviktigt, struntsak",
+  "lyckas":"klara, fixa, lyckades",
+  "spindel":"spindeln, spindlar",
+  "hjortron":"hjortronen, multebär",
+  "skida":"skidor, skidorna",
+  "matsäck":"fika, picknick, niste",
+  "trasa":"disktrasa, torktrasa",
+  "bestick":"kniv och gaffel",
+  "svettas":"svettig, svettades",
+  "barfota":"utan skor",
+  "träningsvärk":"värk, öm i musklerna",
+  "sladdbarn":"sistfödd, attityd",
+  "gråta":"storgråta"
+};
+const SYN = {};
+for (const [canon, list] of Object.entries(SYN_GROUPS)) for (const x of list.split(/,\s*/)) if (x && !SYN[x]) SYN[x] = canon;
+// Förstärkande ord som kan stå före ett annat ord: "jätte mätt", "väldigt trött"
+const TR_BOOST = new Set(["jätte", "väldigt", "riktigt", "super", "otroligt", "extremt", "himla", "hemskt"]);
 // Ord som betyder flera olika saker på svenska och därför lämnas som de är
 const TR_SKIP = new Set(["var", "en", "som", "om", "att", "för"]);
 const trNorm = t => t.toLowerCase().replace(/[.,!?;:"”“()]/g, "").replace(/\s+/g, " ").trim();
@@ -1063,6 +1177,16 @@ function trBuild(){
     }
   }
 }
+// Ordet i ordboken som en synonym pekar på kan vara ett ord eller en fras
+const trCanon = c => TR_WORDS.get(c) || (TR_PHRASES.get(c) ? {p:TR_PHRASES.get(c), alt:[]} : null);
+function trOne(k){
+  if (TR_SKIP.has(k)) return null;
+  const exact = TR_WORDS.get(k);
+  if (exact) return {p:exact.p, alt:exact.alt};
+  const canon = SYN[k], viaSyn = canon && trCanon(canon);
+  if (viaSyn) return {p:viaSyn.p, alt:viaSyn.alt, syn:canon};
+  return null;
+}
 function translate(text){
   if (!TR_WORDS) trBuild();
   const raw = text.trim(), end = (raw.match(/[.!?]+$/) || [""])[0];
@@ -1076,11 +1200,25 @@ function translate(text){
       const k = toks.slice(i, i + n).join(" ");
       const hit = (n > 1 || !TR_SKIP.has(k)) && (TR_PHRASES.get(k) ? {p:TR_PHRASES.get(k), alt:[]} : TR_WORDS.get(k));
       if (hit){ parts.push({sv:k, pm:hit.p, alt:hit.alt, hit:true}); i += n; done = true; break; }
+      // Synonym: "jätte mätt" finns inte, men liknar "proppmätt" som finns
+      const canon = SYN[k], viaSyn = canon && trCanon(canon);
+      if (viaSyn){ parts.push({sv:k, pm:viaSyn.p, alt:viaSyn.alt, hit:true, syn:canon}); i += n; done = true; break; }
     }
     if (!done){
       // Böjda ord söks i grundform och märks som ungefärliga:
       // verb (ljuger → ljuga, arbetade → arbeta, köpte → köpa) och substantiv (huset → hus, skorna → skor).
       const w = toks[i];
+      // "jätte trött", "väldigt glad": förstärkningsordet hoppas över och nästa ord översätts
+      if (TR_BOOST.has(w) && i + 1 < toks.length){
+        const nx = trOne(toks[i+1]);
+        if (nx){ parts.push({sv:w + " " + toks[i+1], pm:nx.p, alt:nx.alt, hit:true, syn:nx.syn || toks[i+1]}); i += 2; continue; }
+      }
+      // "jättetrött", "superglad": samma sak när orden är ihopskrivna
+      const pre = w.match(/^(jätte|super|skit|ur|as)(.{3,})$/);
+      if (pre){
+        const base = trOne(pre[2]);
+        if (base){ parts.push({sv:w, pm:base.p, alt:base.alt, hit:true, syn:base.syn || pre[2]}); i++; continue; }
+      }
       const tries = [];
       if (/er$/.test(w)) tries.push(w.slice(0, -2) + "a", w.slice(0, -2));
       if (/ar$/.test(w)) tries.push(w.slice(0, -1), w.slice(0, -2));
@@ -1115,7 +1253,7 @@ function viewTranslate(){
   <textarea id="tr-in" class="tr-in" rows="2" placeholder="Till exempel: Jag är trött i dag" autocomplete="off">${esc(trText)}</textarea>
   <div class="tr-meta"><span id="tr-count"></span><span class="tr-ex">Prova: ${ex.map(x => `<button class="linkish" data-trex="${esc(x)}">${esc(x)}</button>`).join(" · ")}</span></div>
   <div id="tr-out"></div>
-  <p class="fine">Översättningen görs ord för ord med appens ordbok. Pitemål har egen grammatik och låter olika mellan byar, så se resultatet som ett hjälpmedel. Grå ord finns inte i ordboken än och står kvar på svenska. Streckade ord är ungefärliga.</p>`;
+  <p class="fine">Översättningen görs ord för ord med appens ordbok. Pitemål har egen grammatik och låter olika mellan byar, så se resultatet som ett hjälpmedel. Blå ord är synonymer: ordet du skrev saknas, men ett liknande ord finns. Grå ord finns inte i ordboken än och står kvar på svenska. Streckade ord är ungefärliga.</p>`;
 }
 function fillTranslate(){
   const words = trText.trim() ? trText.trim().split(/\s+/).length : 0;
@@ -1128,7 +1266,8 @@ function fillTranslate(){
   box.innerHTML = `<section class="card tr-res" aria-live="polite">
     <small class="tr-lbl">På pitemål</small>
     <p class="tr-big">${esc(r.out)}</p>
-    <div class="tr-parts">${r.parts.map(x => `<span class="tr-chip ${x.hit ? (x.approx ? "ok approx" : "ok") : "miss"}" title="${x.hit ? esc((x.approx ? "Ungefär: " : "") + x.sv + " = " + x.pm + (x.alt && x.alt.length ? ". Även: " + x.alt.join(", ") : "")) : "Finns inte i ordboken än"}"><b>${esc(x.pm)}</b>${x.hit && !x.phrase ? `<i>${esc(x.sv)}</i>` : ""}</span>`).join("")}</div>
+    <div class="tr-parts">${r.parts.map(x => `<span class="tr-chip ${x.hit ? (x.syn ? "ok syn" : x.approx ? "ok approx" : "ok") : "miss"}" title="${x.hit ? esc((x.syn ? "Liknande ord: " + x.sv + " ≈ " + x.syn + " = " + x.pm : (x.approx ? "Ungefär: " : "") + x.sv + " = " + x.pm) + (x.alt && x.alt.length ? ". Även: " + x.alt.join(", ") : "")) : "Finns inte i ordboken än"}"><b>${esc(x.pm)}</b>${x.hit && !x.phrase ? `<i>${x.syn ? esc(x.sv) + " ≈ " + esc(x.syn) : esc(x.sv)}</i>` : ""}</span>`).join("")}</div>
+    ${r.parts.some(x => x.syn) ? `<p class="tr-syn">${r.parts.filter(x => x.syn).map(x => `<b>${esc(x.pm)}</b> betyder <b>${esc(x.syn)}</b>, som liknar "${esc(x.sv)}".`).join(" ")}</p>` : ""}
     <div class="tr-foot"><span>${r.known === r.total ? (r.parts[0].phrase ? "Hela meningen finns i ordboken" : "Alla ord hittades i ordboken") : `${r.known} av ${r.total} ord hittades`}</span>
     <button class="linkbtn" data-act="tr-copy">Kopiera</button></div>
   </section>${suggestHtml(r.parts.filter(x => !x.hit).map(x => x.sv))}`;
@@ -1206,8 +1345,8 @@ const VARIANTS = {
   "ánder":"Även ánd, skidorna = ándren", "båol":"Även baoul", "denna":"Även denn",
   "euskefeurat":"Även öuskeföurat, i Kalix öskefurot", "gnisterspännare":"Även gnisterspännar",
   "hänna":"Även hädenna", "ita":"Även ite eller eta, åt = å:t", "jä":"Även je", "jenna":"Även jenn",
-  "jeshwingt":"Även geshwingt eller jeshwängt", "langbäjnemojj":"Även koggamoj", "mötje":"Även mytje",
-  "nöges":"Även nööst, tvingades = nögese", "pären":"Även päro", "ra`al":"Vrålade = raLe",
+  "jeshwingt":"Även geshwingt eller jeshwängt", "langbäjnemojj":"Även koggamoj eller kåggamoij", "törrfuruvedagocken":"Även törrförruvedagukk", "kangraot":"Även kangroot", "mötje":"Även mytje",
+  "nöges":"Även nööst, tvingades = nögese", "pären":"Även päro eller pääron", "gren":"Även grena", "ra`al":"Vrålade = raLe",
   "söjna":"Även söjn", "stjer":"Även stjeer", "vä":"Även ve", "vosch":"Betyder också vart",
   "gode":"Även gåode", "skreck":"Skridskorna = skrecken", "nalta":"Även nalitta", "moj":"Mycket mygg = mojjat",
   "hakatent":"På bondska håkatent", "hojna":"Bestämd form", "va`aL":"Heter vaL i presens"
@@ -1437,7 +1576,7 @@ function drow(w, extra=""){
 }
 function fillDict(){
   const q = norm(dictQ);
-  let rows = ALL.filter(w => (dictFilter===-1 || w.u===(dictFilter===-2 ? -1 : dictFilter)) && (!q || norm(w.p).includes(q) || norm(w.s).includes(q) || norm(w.note).includes(q)));
+  let rows = ALL.filter(w => (dictFilter===-1 || w.u===(dictFilter===-2 ? -1 : dictFilter)) && (!q || norm(w.p).includes(q) || norm(w.s).includes(q) || norm(w.note).includes(q) || (SYN[q] && norm(w.s).split(/,\s*/).includes(SYN[q]))));
   const box = $("#dict"), lb = $("#letters");
   lb.innerHTML = "";
   if (!rows.length){ box.innerHTML = `<div class="empty">Inga träffar på "${esc(dictQ)}". Prova ett kortare ord.</div>`; return; }
@@ -1499,7 +1638,7 @@ function viewAbout(){
       <p>Det finns ingen rätt stavning. Uttalet skiljer sig mellan byar, så samma ord kan skrivas på flera sätt, till exempel <span class="ex">mötje</span>, <span class="ex">mytje</span> och <span class="ex">möche</span> (mycket) eller <span class="ex">hejna</span>, <span class="ex">häina</span> och <span class="ex">häjna</span> (det här). I kursen används en stavning per ord, och andra stavningar står i ordboken under ordet. Sök gärna på en annan stavning, så hittar du ordet ändå.</p></section>
     <section class="card prose"><h2>Källor</h2>
       <p>Orden och fraserna i kursen kommer från de här sidorna. Där finns mycket mer att läsa.</p>
-      <div class="src">${L("https://pitemal.wikidot.com/page","Pitemål wiki")}${L("https://pitemal.wikidot.com/glossary","Ordlista")}${L("https://www.alterhedens.se/pitemal-pitebondska.html","AlterHedens")}${L("https://www.alterhedens.se/korsord-pitemal-pitebondska.html","Korsord")}${L("https://www.alterhedens.se/quiz-vaxter-pitemal.html","Växtquiz")}${L("https://sv.wikipedia.org/wiki/Pitem%C3%A5l","Wikipedia")}${L("https://www.diva-portal.org/smash/get/diva2:1327765/FULLTEXT01.pdf","Uppsats, Uppsala universitet")}${L("https://fraufurtenbach.wordpress.com/category/veckans-ord-pa-pitemal/","Veckans ord på pitemål")}${L("https://sprakkonsultjosefin.wordpress.com/tag/pitemal/","Språkkonsult Josefin")}${L("https://detskullevararoligt.wordpress.com/2012/11/18/hojna-hajna-hejna-2/","Hojna, hajna, hejna")}</div></section>
+      <div class="src">${L("https://pitemal.wikidot.com/page","Pitemål wiki")}${L("https://pitemal.wikidot.com/glossary","Ordlista")}${L("https://www.alterhedens.se/pitemal-pitebondska.html","AlterHedens")}${L("https://www.alterhedens.se/korsord-pitemal-pitebondska.html","Korsord")}${L("https://www.alterhedens.se/quiz-vaxter-pitemal.html","Växtquiz")}${L("https://www.alterhedens.se/quiz-djur-pitebondska.html","Djurquiz")}${L("https://sv.wikipedia.org/wiki/Pitem%C3%A5l","Wikipedia")}${L("https://www.diva-portal.org/smash/get/diva2:1327765/FULLTEXT01.pdf","Uppsats, Uppsala universitet")}${L("https://fraufurtenbach.wordpress.com/category/veckans-ord-pa-pitemal/","Veckans ord på pitemål")}${L("https://sprakkonsultjosefin.wordpress.com/tag/pitemal/","Språkkonsult Josefin")}${L("https://detskullevararoligt.wordpress.com/2012/11/18/hojna-hajna-hejna-2/","Hojna, hajna, hejna")}</div></section>
     ${recipeHtml()}
     <section class="card prose" id="reset-box"><h2>Dina framsteg</h2>
       <p>${S.xp} XP totalt · ${Object.keys(S.seen).length} ord inlärda · ${ORDER.filter(id=>S.done[dk(id)]).length} av ${ORDER.length} lektioner klara.</p>
